@@ -81,28 +81,23 @@
                '(prisma "https://github.com/victorhqc/tree-sitter-prisma"))
   (unless (treesit-language-available-p 'prisma)
     (treesit-install-language-grammar 'prisma)))
-;; lsp
-(after! lsp-mode
-  (add-to-list 'lsp-language-id-configuration '(prisma-ts-mode . "prisma"))
-  (lsp-register-client
-   (make-lsp-client
-    :new-connection (lsp-stdio-connection '("prisma-language-server" "--stdio"))
-    :activation-fn (lsp-activate-on "prisma")
-    :server-id 'prisma-ls)))
-(add-hook 'prisma-ts-mode-hook #'lsp-deferred)
+;; lsp (eglot)
+(after! eglot
+  ;; Prisma: eglot derives the language id "prisma" from `prisma-ts-mode' automatically
+  (add-to-list 'eglot-server-programs
+               '(prisma-ts-mode "prisma-language-server" "--stdio"))
+  ;; Python: force basedpyright instead of whichever server eglot finds first
+  (add-to-list 'eglot-server-programs
+               '((python-mode python-ts-mode) "basedpyright-langserver" "--stdio")))
 
-(after! lsp-tailwindcss
-  (setq lsp-tailwindcss-major-modes '()))
+;; `lsp!' is Doom's wrapper: it starts eglot when +eglot is on, lsp-mode otherwise
+(add-hook 'prisma-ts-mode-hook #'lsp!)
 
-(after! dap-mode
-  (require 'dap-gdb nil t)
-  (setq dap-gdb-debug-program '("rust-gdb" "-i" "dap")))
-
-(after! lsp-rust
-  (require 'dap-gdb nil t))
-
-(after! lsp-pyright
-  (setq lsp-pyright-langserver-command "basedpyright"))
+;; debugging: dap-mode only works with lsp-mode, so use dape instead
+(after! dape
+  (let ((cfg (copy-tree (alist-get 'gdb dape-configs))))
+    (setq cfg (plist-put cfg 'command "rust-gdb"))
+    (add-to-list 'dape-configs (cons 'rust-gdb cfg))))
 
 (after! dired
   (defun taildrop--get-devices ()
