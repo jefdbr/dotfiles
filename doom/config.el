@@ -45,6 +45,8 @@
       evil-split-window-below t
       )
 
+(setq indent-bars-prefer-character t)
+
 (after! projectile
   (setq projectile-switch-project-action #'projectile-dired))
 
