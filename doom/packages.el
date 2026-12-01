@@ -53,9 +53,11 @@
 ;; ...Or *all* packages (NOT RECOMMENDED; will likely break things)
 ;; (unpin! t)
 
+(package! msgpack)
 (package! tramp-rpc
-  :recipe (:host github :repo "ArthurHeymans/emacs-tramp-rpc")
-  :pin "543b3bf30b8a80b8cd0200c98d00f22a4e0220ac")
+  :recipe (:host github
+           :repo "ArthurHeymans/emacs-tramp-rpc"
+           :files ("lisp/*.el")))
 
 (package! prisma-ts-mode :recipe (:host github :repo "nverno/prisma-ts-mode"))
 
